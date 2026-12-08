@@ -88,3 +88,13 @@ y = 15
 
 print(bool(x))
 print(bool(y))
+
+
+
+
+
+
+# ******* Random Numbers *******
+import random
+print(random.randrange(1, 10))  # random numbers from 1 to 9 
+print(random.randint(1, 10))    # random numbers from 1 to 10 (inclusive)

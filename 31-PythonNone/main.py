@@ -1,0 +1,7 @@
+
+
+
+
+
+
+print(bool(None))
