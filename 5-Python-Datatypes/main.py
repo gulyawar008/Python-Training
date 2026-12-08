@@ -1,6 +1,7 @@
 #DataTypes in Python
-# Python supports various data types, including numeric, sequence, mapping, set, boolean, binary, and None types.
-# Numeric types include int, float, and complex.
+# Python supports various data types, including text numeric, sequence, mapping, set, boolean, binary, and None types.
+# Text Type: str
+#Numeric types include int, float, and complex.
 # Sequence types include list, tuple, and range.
 # Mapping type includes dict.
 # Set types include set and frozenset.

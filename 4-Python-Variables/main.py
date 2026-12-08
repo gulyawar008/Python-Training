@@ -59,6 +59,10 @@ MyVariableName = "John"
 # Snake Case - Each word is separated by an underscore character:
 my_variable_name = "John"
 
+# Kebab case
+# user-first-name -> URLs, CSS properties/classes, HTML attributes, filenames
+
+
 
 # Assign Multiple Values to Multiple Variables
 x = y = z = "Orange"
