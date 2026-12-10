@@ -46,7 +46,7 @@ print(thislist)
 
 #Access Items
 # You can access the list items by referring to the index number:
-
+print("Accessing list items by index:")
 thislist = ["apple", "banana", "cherry"]
 print(thislist[0])
 print(thislist[1])

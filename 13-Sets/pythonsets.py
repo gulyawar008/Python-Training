@@ -21,6 +21,7 @@ thisset = {"apple", "banana", "cherry", "apple"}
 
 print(thisset)
 
+print("Demonstrating that duplicate items are not allowed in set***********************************")
 #True and 1 is considered the same value:
 
 thisset = {"apple", "banana", "cherry", True, 1, 2}
@@ -46,6 +47,9 @@ print(len(thisset))
 set1 = {"apple", "banana", "cherry"}
 set2 = {1, 5, 7, 9, 3}
 set3 = {True, False, False}
+print(set1)
+print(set2)
+print(set3)
 
 # Mixed data types:
 set4 = {"apple", 1, True}

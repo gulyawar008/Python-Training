@@ -93,4 +93,54 @@ p1 = Person("Emil")
 
 del Person.greet
 
-p1.greet() 
+# p1.greet()   #--> delete this property from the class
+
+# Class Properties vs Object Properties
+
+class Person:
+  species = "Human" # Class property
+
+  def __init__(self, name):
+    self.name = name # Instance property
+
+p1 = Person("Emil")
+p2 = Person("Tobias")
+
+print(p1.name)
+print(p2.name)
+print(p1.species)
+print(p2.species)
+
+
+class Person:
+  lastname = ""
+
+  def __init__(self, name):
+    self.name = name
+
+p1 = Person("Linus")
+p2 = Person("Emil")
+
+Person.lastname = "Refsnes"
+
+print(p1.lastname)
+print(p2.lastname)
+
+
+
+print("******************Add new props to existing objects:*********************")
+# Add ne w props to existing objects
+class Person:
+  def __init__(self, name):
+    self.name = name
+
+p1 = Person("Tobias")
+
+p1.age = 25
+p1.city = "Oslo"
+
+print(p1.name)
+print(p1.age)
+print(p1.city)
+
+#  Adding properties this way only adds them to that specific object, not to all objects of the class.

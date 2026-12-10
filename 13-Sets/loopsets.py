@@ -125,7 +125,7 @@ print(set3)
 
 #Example
 #Keep all items from set1 that are not in set2:
-
+print("Difference set1 - set2 *************************************************")
 set1 = {"apple", "banana", "cherry"}
 set2 = {"google", "microsoft", "apple"}
 
@@ -160,6 +160,7 @@ print(set1)
 
 #Example
 #Keep all items from set1 and set2, except the duplicates:
+print("Symmetric difference set1 ^ set2 *************************************************")
 
 set1 = {"apple", "banana", "cherry"}
 set2 = {"google", "microsoft", "apple"}
