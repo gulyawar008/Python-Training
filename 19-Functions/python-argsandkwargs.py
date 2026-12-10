@@ -46,7 +46,7 @@ print(my_function(5))
 
 
 
-
+print("********Example of **kwargs ****************************")
 # Example of **kwargs
 def my_function(**kwargs):
     for key, value in kwargs.items():

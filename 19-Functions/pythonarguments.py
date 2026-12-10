@@ -1,9 +1,5 @@
 #Arguments
 
-
-from unicodedata import name
-
-
 def my_function(fname):
     print(fname + " Refsnes")
 

@@ -24,6 +24,21 @@ mylist = thislist[:]
 print(mylist)
 
 
+print("Practicing different types of copy methods")
+import copy
+
+# Using deepcopy to copy a list
+thislist = ["apple", "banana", "cherry"]
+mylist = copy.copy(thislist)
+print(mylist)
+
+thislist[0] = "grape"
+print(thislist)
+
+mylist.append("kiwi")
+print(mylist)
+print(thislist)
+
 #join list
 #There are several ways to join, or concatenate, two or more lists in Python.
 

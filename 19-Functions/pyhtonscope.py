@@ -25,7 +25,7 @@ for k in range(0):
 squares = [x * x for x in range(5)]
 # print(x)  # NameError: name 'x' is not define
 
-
+print("********Function inside function********")
 # function indide function
 def myfunc():
   x = 300
@@ -64,7 +64,7 @@ print(x)
 
 # global keyword
 # The global keyword allows you to modify a global variable inside a function.
-
+print("********Global keyword********")
 x = 300
 
 def myfunc():
@@ -76,7 +76,7 @@ print(x)  # This will print 200 because the global x was modified inside the fun
 
 
 # If you use the nonlocal keyword, the variable will belong to the outer function:
-
+print("********Nonlocal keyword********")
 def myfunc1():
   x = "Jane"
   def myfunc2():
