@@ -1,0 +1,51 @@
+book_id,title,author,publisher,price,total_qty,available_qty
+CLEAN_CODE,Clean Code,Robert C. Martin,Pearson,550.00,4,3
+THE_PRAGMATIC_PROGRAMMER,The Pragmatic Programmer,Andrew Hunt & David Thomas,Addison-Wesley,650.00,4,4
+FLUENT_PYTHON,Fluent Python,Luciano Ramalho,O'Reilly Media,890.00,3,2
+SYSTEM_DESIGN_INTERVIEW,System Design Interview,Alex Xu,ByteByteGo,720.00,2,0
+DESIGNING_DATA_INTENSIVE_APPS,Designing Data-Intensive Applications,Martin Kleppmann,O'Reilly Media,950.00,3,2
+PYTHON_CRASH_COURSE,Python Crash Course,Eric Matthes,No Starch Press,480.00,5,5
+INTRODUCTION_TO_ALGORITHMS,Introduction to Algorithms,Thomas H. Cormen,MIT Press,1200.00,3,3
+FASTAPI_MODERN_WEB_APIS,FastAPI Modern Web APIs,Bill Lubanovic,O'Reilly Media,620.00,4,3
+POSTGRESQL_UP_AND_RUNNING,PostgreSQL: Up and Running,Regina Obe & Leo Hsu,O'Reilly Media,580.00,3,3
+EFFECTIVE_PYTHON,Effective Python,Brett Slatkin,Addison-Wesley,540.00,4,3
+HEAD_FIRST_DESIGN_PATTERNS,Head First Design Patterns,Eric Freeman,O'Reilly Media,710.00,2,2
+ATOMIC_HABITS,Atomic Habits,James Clear,Penguin,399.00,6,6
+ARCHITECTURE_PATTERNS_WITH_PYTHON,Architecture Patterns with Python,Harry Percival & Bob Gregory,O'Reilly Media,760.00,2,1
+HIGH_PERFORMANCE_POSTGRESQL,High Performance PostgreSQL,Jimmy Angelakos,O'Reilly Media,840.00,2,1
+DOCKER_DEEP_DIVE,Docker Deep Dive,Nigel Poulton,Independently Published,610.00,3,2
+DISTRIBUTED_SYSTEMS,Distributed Systems,Maarten van Steen,CreateSpace,880.00,1,0
+SQL_ANTIPATTERNS,SQL Antipatterns,Bill Karwin,Pragmatic Bookshelf,590.00,3,3
+GROKKING_ALGORITHMS,Grokking Algorithms,Aditya Bhargava,Manning,520.00,4,4
+CLEAN_ARCHITECTURE,Clean Architecture,Robert C. Martin,Pearson,580.00,3,3
+REFACTORING,Refactoring,Martin Fowler,Addison-Wesley,790.00,2,2
+PYTHON_TRICKS,Python Tricks: A Buffet of Awesome Features,Dan Bader,Real Python,460.00,4,4
+HIGH_PERFORMANCE_PYTHON,High Performance Python,Micha Gorelick & Ian Ozsvald,O'Reilly Media,740.00,3,3
+TEST_DRIVEN_DEVELOPMENT_WITH_PYTHON,Test-Driven Development with Python,Harry Percival,O'Reilly Media,680.00,3,3
+KUBERNETES_UP_AND_RUNNING,Kubernetes: Up and Running,Brendan Burns & Joe Beda,O'Reilly Media,730.00,2,2
+DATABASE_INTERNALS,Database Internals,Alex Petrov,O'Reilly Media,910.00,2,2
+LEARNING_SQL,Learning SQL,Alan Beaulieu,O'Reilly Media,490.00,5,5
+CRACKING_THE_CODING_INTERVIEW,Cracking the Coding Interview,Gayle Laakmann McDowell,CareerCup,670.00,5,5
+DESIGN_PATTERNS_GOF,Design Patterns: Elements of Reusable Object-Oriented Software,Erich Gamma et al.,Addison-Wesley,850.00,2,2
+OPERATING_SYSTEM_CONCEPTS,Operating System Concepts,Abraham Silberschatz,Wiley,1050.00,3,3
+COMPUTER_NETWORKING_TOP_DOWN,Computer Networking: A Top-Down Approach,James Kurose & Keith Ross,Pearson,980.00,3,3
+PYTHON_COOKBOOK,Python Cookbook,David Beazley & Brian Jones,O'Reilly Media,820.00,3,3
+AUTOMATE_THE_BORING_STUFF,Automate the Boring Stuff with Python,Al Sweigart,No Starch Press,450.00,6,6
+TWO_SCOOPS_OF_DJANGO,Two Scoops of Django,Daniel Roy Greenfeld,Feldroy,770.00,2,2
+FLASK_WEB_DEVELOPMENT,Flask Web Development,Miguel Grinberg,O'Reilly Media,600.00,3,3
+BUILDING_MICROSERVICES,Building Microservices,Sam Newman,O'Reilly Media,810.00,3,3
+SITE_RELIABILITY_ENGINEERING,Site Reliability Engineering,Betsy Beyer et al.,O'Reilly Media,790.00,2,2
+HANDS_ON_MACHINE_LEARNING,Hands-On Machine Learning with Scikit-Learn,Aurelien Geron,O'Reilly Media,990.00,4,4
+DEEP_LEARNING_WITH_PYTHON,Deep Learning with Python,Francois Chollet,Manning,860.00,3,3
+DATA_SCIENCE_FROM_SCRATCH,Data Science from Scratch,Joel Grus,O'Reilly Media,630.00,3,3
+EFFECTIVE_TYPESCRIPT,Effective TypeScript,Dan Vanderkam,O'Reilly Media,570.00,2,2
+JAVA_CONCURRENCY_IN_PRACTICE,Java Concurrency in Practice,Brian Goetz,Addison-Wesley,740.00,2,2
+YOU_DONT_KNOW_JS_YET,You Don't Know JS Yet,Kyle Simpson,Independently Published,420.00,4,4
+REDIS_IN_ACTION,Redis in Action,Josiah Carlson,Manning,640.00,2,2
+KAFKA_THE_DEFINITIVE_GUIDE,Kafka: The Definitive Guide,Neha Narkhede & Gwen Shapira,O'Reilly Media,870.00,2,2
+GIT_PRO,Pro Git,Scott Chacon & Ben Straub,Apress,350.00,5,5
+LINUX_COMMAND_LINE,The Linux Command Line,William Shotts,No Starch Press,490.00,4,4
+DEEP_WORK,Deep Work,Cal Newport,Grand Central Publishing,380.00,5,5
+THE_PHOENIX_PROJECT,The Phoenix Project,Gene Kim et al.,IT Revolution Press,470.00,3,3
+CODE_COMPLETE,Code Complete,Steve McConnell,Microsoft Press,920.00,2,2
+THINKING_FAST_AND_SLOW,Thinking Fast and Slow,Daniel Kahneman,Farrar Straus and Giroux,440.00,4,4
