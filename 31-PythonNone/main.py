@@ -1,7 +1,0 @@
-
-
-
-
-
-
-print(bool(None))
