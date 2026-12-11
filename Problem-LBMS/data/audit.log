@@ -1,0 +1,26 @@
+2026-10-25 09:30:00 | user=ADM001 | action=seed_catalog | status=SUCCESS | details=Initialized 50 books in catalog
+2026-10-25 09:45:12 | user=ADM001 | action=add_user | status=SUCCESS | details=added_user=LIB002 role=admin
+2026-10-25 09:46:40 | user=ADM001 | action=add_user | status=SUCCESS | details=added_user=LIB003 role=admin
+2026-10-25 11:15:20 | user=STU005 | action=borrow_book | status=SUCCESS | details=book_id=SQL_ANTIPATTERNS issue_id=ISS014
+2026-11-01 10:20:05 | user=STU002 | action=borrow_book | status=SUCCESS | details=book_id=PYTHON_CRASH_COURSE issue_id=ISS006
+2026-11-05 13:10:44 | user=STU006 | action=borrow_book | status=SUCCESS | details=book_id=GROKKING_ALGORITHMS issue_id=ISS015
+2026-11-10 14:05:11 | user=STU003 | action=borrow_book | status=SUCCESS | details=book_id=THE_PRAGMATIC_PROGRAMMER issue_id=ISS007
+2026-11-10 16:40:02 | user=STU005 | action=return_book | status=SUCCESS | details=issue_id=ISS014 fine_paid=10.0
+2026-11-12 10:05:30 | user=STU003 | action=borrow_book | status=SUCCESS | details=book_id=ATOMIC_HABITS issue_id=ISS016
+2026-11-15 11:30:40 | user=STU002 | action=borrow_book | status=SUCCESS | details=book_id=SYSTEM_DESIGN_INTERVIEW issue_id=ISS004
+2026-11-18 11:55:10 | user=STU006 | action=return_book | status=SUCCESS | details=issue_id=ISS015 fine_paid=0.0
+2026-11-18 15:22:05 | user=STU002 | action=borrow_book | status=SUCCESS | details=book_id=HIGH_PERFORMANCE_POSTGRESQL issue_id=ISS008
+2026-11-18 16:45:19 | user=STU002 | action=return_book | status=SUCCESS | details=issue_id=ISS006 fine_paid=15.0
+2026-11-19 10:14:27 | user=STU005 | action=borrow_book | status=SUCCESS | details=book_id=EFFECTIVE_PYTHON issue_id=ISS010
+2026-11-20 09:50:00 | user=STU001 | action=borrow_book | status=SUCCESS | details=book_id=CLEAN_CODE issue_id=ISS001
+2026-11-21 14:33:18 | user=STU006 | action=borrow_book | status=SUCCESS | details=book_id=DISTRIBUTED_SYSTEMS issue_id=ISS013
+2026-11-22 12:10:33 | user=STU003 | action=return_book | status=SUCCESS | details=issue_id=ISS007 fine_paid=0.0
+2026-11-25 17:05:12 | user=STU003 | action=return_book | status=SUCCESS | details=issue_id=ISS016 fine_paid=0.0
+2026-12-03 15:12:48 | user=STU001 | action=borrow_book | status=SUCCESS | details=book_id=SYSTEM_DESIGN_INTERVIEW issue_id=ISS002
+2026-12-04 11:20:00 | user=STU005 | action=borrow_book | status=SUCCESS | details=book_id=DOCKER_DEEP_DIVE issue_id=ISS011
+2026-12-06 11:02:14 | user=STU001 | action=borrow_book | status=SUCCESS | details=book_id=FLUENT_PYTHON issue_id=ISS003
+2026-12-07 13:45:50 | user=STU006 | action=borrow_book | status=SUCCESS | details=book_id=ARCHITECTURE_PATTERNS_WITH_PYTHON issue_id=ISS012
+2026-12-08 17:25:09 | user=STU004 | action=borrow_book | status=SUCCESS | details=book_id=DESIGNING_DATA_INTENSIVE_APPS issue_id=ISS005
+2026-12-09 10:18:42 | user=STU004 | action=borrow_book | status=SUCCESS | details=book_id=FASTAPI_MODERN_WEB_APIS issue_id=ISS009
+2026-12-11 21:54:19 | user=LIB001 | action=export_report | status=SUCCESS | details=report_path=C:\Python-Training\Problem-LBMS\data\overdue_inventory_report.csv
+2026-12-11 21:54:46 | user=LIB001 | action=export_report | status=SUCCESS | details=report_path=C:\Python-Training\Problem-LBMS\data\overdue_inventory_report.csv
