@@ -2,7 +2,6 @@ from __future__ import annotations
 
 from collections.abc import Iterator
 from datetime import date, timedelta
-from pathlib import Path
 
 from auth_utils import generate_book_id, hash_password, is_strong_password
 from decorators import audit_log, require_role
@@ -152,14 +151,6 @@ class LibraryService:
         self._repo.save_books(self._catalog)
         self._repo.save_issues(self._issues)
         return active_record
-
-    @audit_log("export_report")
-    @require_role("admin")
-    def export_overdue_report(self, actor: BaseUser, out_path: Path | None = None) -> Path:
-        default_dir = getattr(self._repo, "data_dir", Path("data"))
-        target = out_path or (Path(default_dir) / "overdue_inventory_report.csv")
-        books_map = {book.book_id: book for book in self._catalog}
-        return self._repo.export_report(books_map, self._issues, target)
 
     def list_all_books(self) -> Iterator[Book]:
         return iter(self._catalog)

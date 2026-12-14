@@ -79,7 +79,7 @@ _ROLE_MAP: dict[str, type[BaseUser]] = {
 }
 
 
-def create_user(user_id: str, name: str, password_hash: str, role: str) -> BaseUser:
+def create_user(user_id: str, name: str, password_hash: str, role: str):
     user_cls = _ROLE_MAP.get(role.strip().lower())
     if user_cls is None:
         raise ValidationError(f"Invalid role '{role}'. Expected 'admin' or 'student'.")
@@ -153,7 +153,7 @@ class Book:
     def issued_qty(self) -> int:
         return self._total_qty - self._available_qty
 
-    def update_total_qty(self, new_total_qty: int) -> None:
+    def update_total_qty(self, new_total_qty: int):
         new_total = int(new_total_qty)
         if new_total < self.issued_qty:
             raise ValidationError(
@@ -163,17 +163,17 @@ class Book:
         self._total_qty = new_total
         self._available_qty = new_total - issued
 
-    def decrement_stock(self) -> None:
+    def decrement_stock(self):
         if self._available_qty <= 0:
             raise OutOfStockError(f"Book '{self.title}' is currently out of stock.")
         self._available_qty -= 1
 
-    def increment_stock(self) -> None:
+    def increment_stock(self):
         if self._available_qty >= self._total_qty:
             raise ValidationError(f"Cannot exceed total stock for '{self._book_id}'.")
         self._available_qty += 1
 
-    def __str__(self) -> str:
+    def __str__(self):
         return (
             f"[{self._book_id}] {self.title} by {self.author} "
             f"({self.publisher}) | Rs.{self._price:.2f} | "
@@ -191,17 +191,17 @@ class IssueRecord:
     returned_date: date | None = None
     fine_paid: float = 0.0
 
-    def is_active(self) -> bool:
+    def is_active(self):
         return self.returned_date is None
 
-    def overdue_days(self, on_date: date | None = None) -> int:
+    def overdue_days(self, on_date: date | None = None) :
         reference_date = self.returned_date or on_date or date.today()
         return max(0, (reference_date - self.due_date).days)
 
-    def is_overdue(self, on_date: date | None = None) -> bool:
+    def is_overdue(self, on_date: date | None = None):
         return self.is_active() and self.overdue_days(on_date=on_date) > 0
 
-    def calculate_fine(self, rate_per_day: float = 5.0, return_date: date | None = None) -> float:
+    def calculate_fine(self, rate_per_day: float = 5.0, return_date: date | None = None):
         check_date = return_date or date.today()
         days_late = max(0, (check_date - self.due_date).days)
         return round(days_late * rate_per_day, 2)

@@ -27,3 +27,4 @@
 2026-12-12 12:31:50 | user=ADM001 | action=add_user | status=SUCCESS | details=target_user=STU008
 2026-12-12 12:33:52 | user=LIB003 | action=delete_user | status=SUCCESS | details=STU008
 2026-12-12 12:34:53 | user=LIB003 | action=add_user | status=SUCCESS | details=target_user=STU012
+2026-12-14 08:52:44 | user=LIB001 | action=add_book | status=FAILED | details=ValidationError: Book ID, title, author, and publisher cannot be empty.

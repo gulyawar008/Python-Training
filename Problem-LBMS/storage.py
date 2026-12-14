@@ -40,11 +40,6 @@ def atomic_csv_write(filepath: Path, fieldnames: list[str]) -> Iterator[csv.Dict
 
 
 class BaseRepository(ABC):
-    @property
-    @abstractmethod
-    def audit_log_path(self) -> Path:
-        pass
-
     @abstractmethod
     def load_books(self) -> dict[str, Book]:
         pass
@@ -69,10 +64,6 @@ class BaseRepository(ABC):
     def save_issues(self, issues: Iterable[IssueRecord]) -> None:
         pass
 
-    @abstractmethod
-    def export_report(self, books: dict[str, Book], issues: Iterable[IssueRecord], out_path: Path) -> Path:
-        pass
-
 
 class CSVStorage(BaseRepository):
     BOOK_FIELDS = ["book_id", "title", "author", "publisher", "price", "total_qty", "available_qty"]
@@ -85,7 +76,6 @@ class CSVStorage(BaseRepository):
         self._books_file = self._data_dir / "books.csv"
         self._users_file = self._data_dir / "users.csv"
         self._issues_file = self._data_dir / "issued_books.csv"
-        self._audit_file = self._data_dir / "audit.log"
 
         if not self._users_file.exists():
             default_admin = create_user("ADM001", "System Admin", hash_password("Admin@123"), "admin")
@@ -94,10 +84,6 @@ class CSVStorage(BaseRepository):
     @property
     def data_dir(self) -> Path:
         return self._data_dir
-
-    @property
-    def audit_log_path(self) -> Path:
-        return self._audit_file
 
     def load_books(self) -> dict[str, Book]:
         books: dict[str, Book] = {}
@@ -178,53 +164,3 @@ class CSVStorage(BaseRepository):
                         "fine_paid": f"{rec.fine_paid:.1f}",
                     }
                 )
-
-    def export_report(self, books: dict[str, Book], issues: Iterable[IssueRecord], out_path: Path) -> Path:
-        fields = [
-            "record_type",
-            "book_id",
-            "title",
-            "available_qty",
-            "total_qty",
-            "issue_id",
-            "user_id",
-            "due_date",
-            "overdue_days",
-            "estimated_fine",
-        ]
-        today = date.today()
-        with atomic_csv_write(out_path, fields) as writer:
-            for b in books.values():
-                writer.writerow(
-                    {
-                        "record_type": "INVENTORY",
-                        "book_id": b.book_id,
-                        "title": b.title,
-                        "available_qty": b.available_qty,
-                        "total_qty": b.total_qty,
-                        "issue_id": "",
-                        "user_id": "",
-                        "due_date": "",
-                        "overdue_days": 0,
-                        "estimated_fine": 0.0,
-                    }
-                )
-            for rec in issues:
-                if not rec.is_overdue(today):
-                    continue
-                book = books.get(rec.book_id)
-                writer.writerow(
-                    {
-                        "record_type": "OVERDUE",
-                        "book_id": rec.book_id,
-                        "title": book.title if book else rec.book_id,
-                        "available_qty": book.available_qty if book else "",
-                        "total_qty": book.total_qty if book else "",
-                        "issue_id": rec.issue_id,
-                        "user_id": rec.user_id,
-                        "due_date": rec.due_date.isoformat(),
-                        "overdue_days": rec.overdue_days(today),
-                        "estimated_fine": f"{rec.calculate_fine(return_date=today):.2f}",
-                    }
-                )
-        return out_path
