@@ -11,7 +11,7 @@ from exceptions import BookNotFoundError, OutOfStockError, ValidationError
 
 
 class BaseUser(ABC):
-    def __init__(self, user_id: str, name: str, password_hash: str) -> None:
+    def __init__(self, user_id: str, name: str, password_hash: str):
         if not user_id.strip() or not name.strip() or not password_hash:
             raise ValidationError("User ID, name, and password hash are required.")
         self._user_id = user_id.strip()
@@ -19,18 +19,18 @@ class BaseUser(ABC):
         self.__password_hash = password_hash
 
     @property
-    def user_id(self) -> str:
+    def user_id(self):
         return self._user_id
 
     @property
-    def name(self) -> str:
+    def name(self):
         return self._name
 
     @property
-    def password_hash(self) -> str:
+    def password_hash(self):
         return self.__password_hash
 
-    def verify_password(self, plain_password: str) -> bool:
+    def verify_password(self, plain_password: str):
         return hmac.compare_digest(self.__password_hash, hash_password(plain_password))
 
     @abstractmethod
@@ -50,26 +50,26 @@ class BaseUser(ABC):
 
 
 class Librarian(BaseUser):
-    def get_role(self) -> str:
+    def get_role(self):
         return "admin"
 
-    def get_max_borrow_limit(self) -> int:
+    def get_max_borrow_limit(self):
         return 0
 
-    def can_manage_inventory(self) -> bool:
+    def can_manage_inventory(self):
         return True
 
 
 class Student(BaseUser):
     MAX_BOOKS = 3
 
-    def get_role(self) -> str:
+    def get_role(self):
         return "student"
 
-    def get_max_borrow_limit(self) -> int:
+    def get_max_borrow_limit(self):
         return self.MAX_BOOKS
 
-    def can_manage_inventory(self) -> bool:
+    def can_manage_inventory(self):
         return False
 
 
@@ -96,7 +96,7 @@ class Book:
         price: float,
         total_qty: int,
         available_qty: int | None = None,
-    ) -> None:
+    ):
         if not book_id.strip() or not title.strip() or not author.strip() or not publisher.strip():
             raise ValidationError("Book ID, title, author, and publisher cannot be empty.")
 
@@ -208,36 +208,36 @@ class IssueRecord:
 
 
 class LibraryCatalog:
-    def __init__(self, books: dict[str, Book] | None = None) -> None:
-        self._books: dict[str, Book] = dict(books) if books else {}
+    def __init__(self, books: dict[str, Book] | None = None):
+        self._books = dict(books) if books else {}
 
-    def add(self, book: Book) -> None:
+    def add(self, book: Book):
         if book.book_id in self._books:
             raise ValidationError(f"Book '{book.book_id}' already exists.")
         self._books[book.book_id] = book
 
-    def remove(self, book_id: str) -> Book:
+    def remove(self, book_id: str):
         if book_id not in self._books:
             raise BookNotFoundError(f"Book '{book_id}' not found.")
         return self._books.pop(book_id)
 
-    def get(self, book_id: str) -> Book:
+    def get(self, book_id: str):
         book = self._books.get(book_id)
         if book is None:
             raise BookNotFoundError(f"Book '{book_id}' not found.")
         return book
 
-    def search(self, keyword: str) -> Iterator[Book]:
+    def search(self, keyword: str):
         term = keyword.strip().lower()
         for book in self._books.values():
             if not term or term in book.book_id.lower() or term in book.title.lower() or term in book.author.lower():
                 yield book
 
-    def __len__(self) -> int:
+    def __len__(self):
         return len(self._books)
 
-    def __iter__(self) -> Iterator[Book]:
+    def __iter__(self):
         yield from self._books.values()
 
-    def __contains__(self, book_id: object) -> bool:
+    def __contains__(self, book_id: object):
         return book_id in self._books
