@@ -58,7 +58,7 @@ class LibraryCLI:
                 "\n--- Librarian Menu ---\n"
                 "1. Add Book\n2. Update Stock\n3. Delete Book\n"
                 "4. View All Books\n5. Search Books\n6. View Issued & Overdue\n"
-                "7. Add User\n8. Delete User\n9. Export Overdue Report\n10. Logout"
+                "7. Add User\n8. Delete User\n9. Logout"
             )
             option = input("Select option: ").strip()
             try:
@@ -99,9 +99,6 @@ class LibraryCLI:
                     deleted_uid = self._service.delete_user(librarian, input("User ID to delete: "))
                     print(f"Deleted user '{deleted_uid}'.")
                 elif option == "9":
-                    saved = self._service.export_overdue_report(librarian)
-                    print(f"Report exported to: {saved}")
-                elif option == "10":
                     print("Logging out...")
                     break
                 else:

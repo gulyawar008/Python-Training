@@ -30,7 +30,7 @@ def audit_log(action_name: str | None = None):
         @wraps(func)
         def wrapper(self, actor, *args, **kwargs):
             user_id = getattr(actor, "user_id", "SYSTEM")
-            log_path = getattr(getattr(self, "_repo", None), "audit_log_path", Path("data/audit.log"))
+            log_path = Path("data/audit.log")
             action = action_name or func.__name__
 
             try:
