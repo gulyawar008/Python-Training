@@ -67,7 +67,7 @@ class LibraryService:
         bid = book_id.strip().upper()
         if bid not in self._catalog:
             raise BookNotFoundError(f"Book '{bid}' not found.")
-        if any(rec.is_active() and rec.book_id == bid for rec in self._issues):
+        if self._active_issues(book_id=bid):
             raise BookAlreadyIssuedError(f"Cannot delete '{bid}'; at least one copy is currently issued.")
 
         self._catalog.remove(bid)
@@ -98,16 +98,12 @@ class LibraryService:
             raise UserNotFoundError(f"User '{uid}' not found.")
         if uid == actor.user_id:
             raise ValidationError("You cannot delete your own logged-in account.")
-        if any(rec.is_active() and rec.user_id == uid for rec in self._issues):
+        if self._active_issues(user_id=uid):
             raise BookAlreadyIssuedError(f"Cannot delete user '{uid}'; they still have unreturned books.")
 
         del self._users[uid]
         self._repo.save_users(self._users.values())
         return uid
-
-    @require_role("admin")
-    def list_users(self, actor: BaseUser) -> list[BaseUser]:
-        return list(self._users.values())
 
     @audit_log("borrow_book")
     @require_role("student")
@@ -115,9 +111,10 @@ class LibraryService:
         bid = book_id.strip().upper()
         book = self._catalog.get(bid)
 
-        active_for_user = [rec for rec in self._issues if rec.is_active() and rec.user_id == actor.user_id]
-        if any(rec.book_id == bid for rec in active_for_user):
-            raise BookAlreadyIssuedError(f"You already have an active borrow for '{bid}'.")
+        active_for_user = self._active_issues(user_id=actor.user_id)
+        for rec in active_for_user:
+            if rec.book_id == bid:
+                raise BookAlreadyIssuedError(f"You already have an active borrow for '{bid}'.")
         if len(active_for_user) >= actor.get_max_borrow_limit():
             raise BorrowLimitError(f"Borrow limit ({actor.get_max_borrow_limit()}) reached.")
 
@@ -139,12 +136,10 @@ class LibraryService:
     @require_role("student")
     def return_book(self, actor: BaseUser, book_id: str, return_date: date | None = None) -> IssueRecord:
         bid = book_id.strip().upper()
-        active_record = next(
-            (rec for rec in self._issues if rec.is_active() and rec.user_id == actor.user_id and rec.book_id == bid),
-            None,
-        )
-        if active_record is None:
+        active_matches = self._active_issues(user_id=actor.user_id, book_id=bid)
+        if not active_matches:
             raise BookNotFoundError(f"No active borrow found for book '{bid}' under user '{actor.user_id}'.")
+        active_record = active_matches[0]
 
         book = self._catalog.get(bid)
         returned_on = return_date or date.today()
@@ -172,22 +167,26 @@ class LibraryService:
     def search_books(self, keyword: str) -> Iterator[Book]:
         return self._catalog.search(keyword)
 
-    def get_book(self, book_id: str) -> Book:
-        return self._catalog.get(book_id.strip().upper())
-
     def iter_active_issues(self, user_id: str | None = None) -> Iterator[IssueRecord]:
-        for rec in self._issues:
-            if rec.is_active() and (user_id is None or rec.user_id == user_id):
-                yield rec
+        yield from self._active_issues(user_id=user_id)
 
     def iter_overdue_records(self, on_date: date | None = None) -> Iterator[IssueRecord]:
         for rec in self._issues:
             if rec.is_overdue(on_date=on_date):
                 yield rec
 
+    def _active_issues(self, user_id: str | None = None, book_id: str | None = None) -> list[IssueRecord]:
+        """Return active issue records filtered by optional user_id and/or book_id."""
+        matches: list[IssueRecord] = []
+        for rec in self._issues:
+            if not rec.is_active():
+                continue
+            if user_id is not None and rec.user_id != user_id:
+                continue
+            if book_id is not None and rec.book_id != book_id:
+                continue
+            matches.append(rec)
+        return matches
+
     def _next_issue_id(self) -> str:
-        max_num = max(
-            (int(rec.issue_id[3:]) for rec in self._issues if rec.issue_id.startswith("ISS") and rec.issue_id[3:].isdigit()),
-            default=0,
-        )
-        return f"ISS{max_num + 1:03d}"
+        return f"ISS{len(self._issues) + 1:03d}"
