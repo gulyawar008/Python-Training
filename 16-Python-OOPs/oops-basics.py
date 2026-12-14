@@ -77,6 +77,7 @@ class Person:
     self.age = age
     self.city = city
     self.country = country
+    self.nmk = f"{name} {age} {city} {country}"
 
 p1 = Person("Linus", 30, "Oslo", "Norway")
 
@@ -84,3 +85,4 @@ print(p1.name)
 print(p1.age)
 print(p1.city)
 print(p1.country)
+print(p1.nmk)
