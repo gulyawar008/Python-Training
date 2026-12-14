@@ -1,0 +1,9 @@
+user_id,name,password,role
+ADM001,System Admin,admin123,admin
+LIB001,Kavita Sharma,lib123,admin
+STU001,Aarav Mehta,stu123,student
+STU002,Priya Nair,stu123,student
+STU003,Rohan Verma,stu123,student
+STU004,Neha Kulkarni,stu123,student
+STU005,Kabir Malhotra,stu123,student
+STU006,Ananya Iyer,stu123,student
