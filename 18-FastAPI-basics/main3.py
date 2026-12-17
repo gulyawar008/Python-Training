@@ -1,4 +1,4 @@
-from fastapi import FastAPI, HTTPException
+from fastapi import FastAPI, HTTPException, Request
 from models import Todo, TodoResponse
 
 app = FastAPI(title="Todo API")
@@ -75,3 +75,12 @@ def delete_todo(todo_id: int):
             }
 
     raise HTTPException(status_code=404, detail="Todo not found")
+
+
+@app.middleware("http")
+async def my_middleware(request: Request, call_next):
+    print("Request Received")
+    response = await call_next(request)
+    print("Response Next")
+
+    return response
