@@ -1,11 +1,15 @@
+import csv
+import io
 from datetime import date
 
-from fastapi import Depends, FastAPI, HTTPException
+from fastapi import Depends, FastAPI, File, HTTPException, UploadFile
+from pydantic import ValidationError
+from sqlalchemy import insert
 from sqlalchemy.orm import Session
 
 from backend.db_models import BookDB, IssueRecordDB, UserDB
 from backend.schemas import (
-    BookCreate, BookResponse, BookUpdate, IssueRequest, IssueResponse,
+    BookCreate, BookResponse, BookUpdate, CsvUploadResponse, IssueRequest, IssueResponse,
     LoginRequest, UserResponse,
 )
 from utils.db import Base, engine, get_db
@@ -16,6 +20,15 @@ Base.metadata.create_all(bind=engine)
 app = FastAPI()
 
 MAX_BOOKS = {"student": 3, "admin": 10}
+# Auto-switch: loop for small files, chunked batch for larger ones
+BATCH_THRESHOLD = 1000
+CHUNK_SIZE = 500
+
+
+def _chunks(items: list, size: int):
+    """Yield successive pieces of `items` with length `size`."""
+    for i in range(0, len(items), size):
+        yield items[i : i + size]
 
 
 
@@ -41,11 +54,11 @@ def root():
 
 @app.post("/books/", response_model=BookResponse, status_code=201)
 def create_book(book: BookCreate, db: Session = Depends(get_db)):
-    book_id = book.book_id.upper()
-    if db.get(BookDB, book_id):
+    # book_id is already uppercased by BookCreate validators
+    if db.get(BookDB, book.book_id):
         raise HTTPException(status_code=400, detail="Book ID already exists")
     new_book = BookDB(
-        book_id=book_id, title=book.title, author=book.author,
+        book_id=book.book_id, title=book.title, author=book.author,
         publisher=book.publisher, price=book.price,
         total_qty=book.total_qty, available_qty=book.total_qty,
     )
@@ -53,6 +66,94 @@ def create_book(book: BookCreate, db: Session = Depends(get_db)):
     db.commit()
     db.refresh(new_book)
     return new_book
+
+
+@app.post("/books/upload-csv", response_model=CsvUploadResponse)
+async def upload_books_csv(
+    file: UploadFile = File(...),
+    db: Session = Depends(get_db),
+):
+    """
+    Upload a CSV of books.
+
+    Validation is always per-row. Insert strategy is chosen automatically:
+    - <= 1000 valid rows → simple loop (db.add)
+    - > 1000 valid rows  → chunked batch insert
+    """
+    if not file.filename or not file.filename.lower().endswith(".csv"):
+        raise HTTPException(status_code=400, detail="Only CSV files are allowed")
+
+    raw = await file.read()
+    try:
+        # utf-8-sig strips a BOM if Excel saved the file
+        text = raw.decode("utf-8-sig")
+    except UnicodeDecodeError:
+        raise HTTPException(status_code=400, detail="CSV must be UTF-8 encoded")
+
+    reader = csv.DictReader(io.StringIO(text))
+    required_columns = {"book_id", "title", "author", "publisher", "price", "total_qty"}
+    if reader.fieldnames is None or not required_columns.issubset(set(reader.fieldnames)):
+        raise HTTPException(
+            status_code=400,
+            detail=f"CSV must include columns: {', '.join(sorted(required_columns))}",
+        )
+
+    valid_rows: list[dict] = []
+    created: list[str] = []
+    errors: list[dict] = []
+    seen_in_file: set[str] = set()
+
+    # Step 1: validate every row first (same rules for both insert modes)
+    for row_num, row in enumerate(reader, start=2):
+        if not any((value or "").strip() for value in row.values()):
+            continue
+
+        try:
+            data = {col: (row.get(col) or "").strip() for col in required_columns}
+            book = BookCreate(**data)
+        except ValidationError as exc:
+            errors.append({"row": row_num, "error": exc.errors()[0]["msg"]})
+            continue
+
+        if book.book_id in seen_in_file:
+            errors.append({"row": row_num, "error": f"Duplicate book_id in CSV: {book.book_id}"})
+            continue
+        seen_in_file.add(book.book_id)
+
+        if db.get(BookDB, book.book_id):
+            errors.append({"row": row_num, "error": f"Book ID already exists: {book.book_id}"})
+            continue
+
+        valid_rows.append({
+            "book_id": book.book_id,
+            "title": book.title,
+            "author": book.author,
+            "publisher": book.publisher,
+            "price": book.price,
+            "total_qty": book.total_qty,
+            "available_qty": book.total_qty,
+        })
+        created.append(book.book_id)
+
+    # Step 2: pick insert strategy by valid row count
+    if len(valid_rows) <= BATCH_THRESHOLD:
+        insert_mode = "loop"
+        for row_data in valid_rows:
+            db.add(BookDB(**row_data))
+        db.commit()
+    else:
+        insert_mode = "batch"
+        for chunk in _chunks(valid_rows, CHUNK_SIZE):
+            db.execute(insert(BookDB), chunk)
+            db.commit()
+
+    return {
+        "created_count": len(created),
+        "error_count": len(errors),
+        "created": created,
+        "errors": errors,
+        "insert_mode": insert_mode,
+    }
 
 
 @app.get("/books/", response_model=list[BookResponse])
