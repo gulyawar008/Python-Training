@@ -6,7 +6,7 @@ from utils.db import Base
 class BookDB(Base):
     __tablename__ = "books"
 
-    book_id = Column(String(60), primary_key=True)
+    book_id = Column(String(36), primary_key=True)
     title = Column(String(200), nullable=False)
     author = Column(String(200), nullable=False)
     publisher = Column(String(200), nullable=False)
@@ -20,6 +20,7 @@ class UserDB(Base):
 
     user_id = Column(String(20), primary_key=True)
     name = Column(String(100), nullable=False)
+    email = Column(String(100), nullable=False, unique=True)
     password_hash = Column(String(300), nullable=False)
     role = Column(String(20), nullable=False)  # "admin" or "student"
 
@@ -28,7 +29,7 @@ class IssueRecordDB(Base):
     __tablename__ = "issue_records"
     __table_args__ = (UniqueConstraint("book_id", "user_id", name="uq_issue_book_user"),)
 
-    issue_id = Column(String(20), primary_key=True)
-    book_id = Column(String(60), ForeignKey("books.book_id"), nullable=False)
+    issue_id = Column(String(36), primary_key=True)
+    book_id = Column(String(36), ForeignKey("books.book_id"), nullable=False)
     user_id = Column(String(20), ForeignKey("users.user_id"), nullable=False)
     issued_date = Column(Date, nullable=False)

@@ -4,31 +4,19 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator
 
 
 class BookCreate(BaseModel):
-    book_id: str = Field(
-        min_length=1,
-        max_length=60,
-        pattern=r"^[A-Za-z0-9_]+$",
-        description="Letters, numbers, and underscores only",
-    )
     title: str = Field(min_length=1, max_length=200)
     author: str = Field(min_length=1, max_length=200)
     publisher: str = Field(min_length=1, max_length=200)
     price: float = Field(gt=0, description="Must be greater than 0")
     total_qty: int = Field(ge=1, description="At least 1 copy")
 
-    @field_validator("book_id", "title", "author", "publisher", mode="before")
+    @field_validator("title", "author", "publisher", mode="before")
     @classmethod
     def strip_whitespace(cls, value):
         """Remove leading/trailing spaces before other checks run."""
         if isinstance(value, str):
             return value.strip()
         return value
-
-    @field_validator("book_id")
-    @classmethod
-    def uppercase_book_id(cls, value: str) -> str:
-        """Store book IDs in a consistent uppercase form."""
-        return value.upper()
 
     @field_validator("title", "author", "publisher")
     @classmethod
@@ -91,6 +79,11 @@ class LoginRequest(BaseModel):
     password: str
 
 
+class TokenResponse(BaseModel):
+    access_token: str
+    token_type: str
+
+
 class UserResponse(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
@@ -101,7 +94,6 @@ class UserResponse(BaseModel):
 
 class IssueRequest(BaseModel):
     book_id: str
-    user_id: str
 
 
 class IssueResponse(BaseModel):
