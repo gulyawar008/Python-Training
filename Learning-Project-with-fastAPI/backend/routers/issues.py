@@ -4,8 +4,8 @@ from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from backend.auth import get_current_user
-from backend.db_models import BookDB, IssueRecordDB, UserDB
-from backend.helpers import MAX_BOOKS, get_book_or_404, new_id, normalize_id
+from backend.db_models import IssueRecordDB, UserDB
+from backend.helpers import MAX_BOOKS, get_book_for_update_or_404, new_id, normalize_id
 from backend.schemas import IssueRequest, IssueResponse
 from utils.db import get_db
 
@@ -18,7 +18,7 @@ def issue_book(
     current_user: UserDB = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
-    book = get_book_or_404(db, data.book_id)
+    book = get_book_for_update_or_404(db, data.book_id)
 
     if book.available_qty <= 0:
         raise HTTPException(status_code=400, detail="No copies available right now")
@@ -50,10 +50,20 @@ def return_book(
     record = db.get(IssueRecordDB, normalized_issue_id) if normalized_issue_id else None
     if record is None:
         raise HTTPException(status_code=404, detail="Issue ID not found")
+
+    # Lock the book first, then the issue row, so delete/issue/return wait in the same order.
+    book = get_book_for_update_or_404(db, record.book_id)
+    record = (
+        db.query(IssueRecordDB)
+        .filter(IssueRecordDB.issue_id == normalized_issue_id)
+        .with_for_update()
+        .first()
+    )
+    if record is None:
+        raise HTTPException(status_code=404, detail="Issue ID not found")
     if record.user_id != current_user.user_id and current_user.role != "admin":
         raise HTTPException(status_code=403, detail="This is not your issue record")
 
-    book = db.get(BookDB, record.book_id)
     if book.available_qty < book.total_qty:
         book.available_qty += 1
     db.delete(record)

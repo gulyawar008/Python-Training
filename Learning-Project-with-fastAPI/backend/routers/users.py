@@ -1,13 +1,52 @@
+from datetime import datetime, timezone
+
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
 from backend.auth import get_current_user
-from backend.db_models import IssueRecordDB, UserDB
-from backend.schemas import IssueResponse, LoginRequest, TokenResponse
+from backend.db_models import IssueRecordDB, RefreshTokenDB, UserDB
+from backend.helpers import new_id
+from backend.schemas import IssueResponse, LoginRequest, RefreshRequest, TokenResponse
 from utils.db import get_db
-from utils.security import create_access_token, verify_password
+from utils.security import (
+    create_access_token,
+    create_refresh_token,
+    hash_refresh_token,
+    refresh_token_expiry,
+    verify_password,
+)
 
 router = APIRouter(tags=["users"])
+
+
+def _issue_token_pair(db: Session, user: UserDB) -> dict:
+    token_id = new_id()
+    access_token = create_access_token(user.user_id, user.role, token_id)
+    refresh_token = create_refresh_token()
+    db.add(RefreshTokenDB(
+        token_id=token_id,
+        user_id=user.user_id,
+        token_hash=hash_refresh_token(refresh_token),
+        expires_at=refresh_token_expiry(),
+        revoked=False,
+    ))
+    return {
+        "access_token": access_token,
+        "refresh_token": refresh_token,
+        "token_type": "bearer",
+    }
+
+
+def _get_refresh_token_row(db: Session, refresh_token: str) -> RefreshTokenDB:
+    row = (
+        db.query(RefreshTokenDB)
+        .filter(RefreshTokenDB.token_hash == hash_refresh_token(refresh_token))
+        .with_for_update()
+        .first()
+    )
+    if row is None or row.revoked or row.expires_at <= datetime.now(timezone.utc):
+        raise HTTPException(status_code=401, detail="Invalid refresh token")
+    return row
 
 
 @router.post("/login", response_model=TokenResponse)
@@ -15,8 +54,36 @@ def login(data: LoginRequest, db: Session = Depends(get_db)):
     user = db.get(UserDB, data.user_id.upper())
     if user is None or not verify_password(data.password, user.password_hash):
         raise HTTPException(status_code=401, detail="Invalid user ID or password")
-    token = create_access_token(user.user_id, user.role)
-    return {"access_token": token, "token_type": "bearer"}
+    tokens = _issue_token_pair(db, user)
+    db.commit()
+    return tokens
+
+
+@router.post("/refresh", response_model=TokenResponse)
+def refresh(data: RefreshRequest, db: Session = Depends(get_db)):
+    row = _get_refresh_token_row(db, data.refresh_token)
+    user = db.get(UserDB, row.user_id)
+    if user is None:
+        raise HTTPException(status_code=401, detail="Invalid refresh token")
+    row.revoked = True
+    tokens = _issue_token_pair(db, user)
+    db.commit()
+    return tokens
+
+
+@router.post("/logout")
+def logout(data: RefreshRequest, db: Session = Depends(get_db)):
+    row = (
+        db.query(RefreshTokenDB)
+        .filter(RefreshTokenDB.token_hash == hash_refresh_token(data.refresh_token))
+        .with_for_update()
+        .first()
+    )
+    if row is None:
+        raise HTTPException(status_code=401, detail="Invalid refresh token")
+    row.revoked = True
+    db.commit()
+    return {"message": "Logged out"}
 
 
 @router.get("/users/{user_id}/issues", response_model=list[IssueResponse])

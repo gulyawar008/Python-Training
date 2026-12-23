@@ -1,9 +1,11 @@
+from datetime import datetime, timezone
+
 import jwt
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from backend.db_models import UserDB
+from backend.db_models import RefreshTokenDB, UserDB
 from utils.db import get_db
 from utils.security import decode_and_verify_jwt
 
@@ -31,6 +33,16 @@ def get_current_user(
         raise _unauthorized("Invalid token")
 
     user_id = payload.get("sub")
+    session_id = payload.get("sid")
+    session = db.get(RefreshTokenDB, session_id) if session_id else None
+    if (
+        session is None
+        or session.revoked
+        or session.user_id != user_id
+        or session.expires_at <= datetime.now(timezone.utc)
+    ):
+        raise _unauthorized("Invalid token")
+
     user = db.get(UserDB, user_id) if user_id else None
     if user is None:
         raise _unauthorized("Invalid token")

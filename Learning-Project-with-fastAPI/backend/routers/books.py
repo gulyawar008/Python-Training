@@ -8,7 +8,7 @@ from sqlalchemy.orm import Session
 
 from backend.auth import get_current_user, require_admin
 from backend.db_models import BookDB, UserDB
-from backend.helpers import get_book_or_404, new_id
+from backend.helpers import get_book_for_update_or_404, get_book_or_404, new_id
 from backend.schemas import BookCreate, BookResponse, BookUpdate, CsvUploadResponse
 from utils.db import get_db
 
@@ -162,7 +162,7 @@ def update_book(
     admin: UserDB = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    book = get_book_or_404(db, book_id)
+    book = get_book_for_update_or_404(db, book_id)
     issued = book.total_qty - book.available_qty
     if data.total_qty < issued:
         raise HTTPException(status_code=400, detail=f"{issued} copies are currently issued")
@@ -181,7 +181,7 @@ def delete_book(
     admin: UserDB = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
-    book = get_book_or_404(db, book_id)
+    book = get_book_for_update_or_404(db, book_id)
     if book.total_qty != book.available_qty:
         raise HTTPException(status_code=400, detail="Book has active issues")
     result = BookResponse.model_validate(book)

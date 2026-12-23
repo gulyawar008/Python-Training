@@ -26,3 +26,19 @@ def get_book_or_404(db, book_id):
     if book is None:
         raise HTTPException(status_code=404, detail="Book not found")
     return book
+
+
+def get_book_for_update_or_404(db, book_id):
+    """Load a book and lock its row until this transaction commits or rolls back."""
+    normalized = normalize_id(book_id)
+    book = None
+    if normalized:
+        book = (
+            db.query(BookDB)
+            .filter(BookDB.book_id == normalized)
+            .with_for_update()
+            .first()
+        )
+    if book is None:
+        raise HTTPException(status_code=404, detail="Book not found")
+    return book

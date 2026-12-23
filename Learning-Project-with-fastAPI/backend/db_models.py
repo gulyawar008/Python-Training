@@ -1,4 +1,4 @@
-from sqlalchemy import Column, Date, ForeignKey, Integer, Numeric, String, UniqueConstraint
+from sqlalchemy import Boolean, Column, Date, DateTime, ForeignKey, Integer, Numeric, String, UniqueConstraint
 
 from utils.db import Base
 
@@ -33,3 +33,13 @@ class IssueRecordDB(Base):
     book_id = Column(String(36), ForeignKey("books.book_id"), nullable=False)
     user_id = Column(String(20), ForeignKey("users.user_id"), nullable=False)
     issued_date = Column(Date, nullable=False)
+
+
+class RefreshTokenDB(Base):
+    __tablename__ = "refresh_tokens"
+
+    token_id = Column(String(36), primary_key=True)
+    user_id = Column(String(20), ForeignKey("users.user_id"), nullable=False)
+    token_hash = Column(String(64), nullable=False, unique=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False)
+    revoked = Column(Boolean, nullable=False, default=False)
