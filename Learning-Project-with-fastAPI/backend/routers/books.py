@@ -1,28 +1,24 @@
-import csv
-import io
+from math import ceil
 
-from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
-from pydantic import ValidationError
-from sqlalchemy import insert
+from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, UploadFile
 from sqlalchemy.orm import Session
 
 from backend.auth import get_current_user, require_admin
+from backend.csv_import import (
+    REQUIRED_COLUMNS,
+    UPLOAD_DIR,
+    ensure_upload_dir,
+    new_job_record,
+    process_csv_job,
+    read_csv_headers,
+    save_upload_in_chunks,
+)
 from backend.db_models import BookDB, UserDB
 from backend.helpers import get_book_for_update_or_404, get_book_or_404, new_id
-from backend.schemas import BookCreate, BookResponse, BookUpdate, CsvUploadResponse
+from backend.schemas import BookCreate, BookListResponse, BookResponse, BookUpdate, ImportJobAccepted
 from utils.db import get_db
 
 router = APIRouter(prefix="/books", tags=["books"])
-
-# Auto-switch: loop for small files, chunked batch for larger ones
-BATCH_THRESHOLD = 1000
-CHUNK_SIZE = 500
-
-
-def _chunks(items: list, size: int):
-    """Yield successive pieces of `items` with length `size`."""
-    for i in range(0, len(items), size):
-        yield items[i : i + size]
 
 
 @router.post("/", response_model=BookResponse, status_code=201)
@@ -42,100 +38,64 @@ def create_book(
     return new_book
 
 
-@router.post("/upload-csv", response_model=CsvUploadResponse)
+@router.post("/upload-csv", response_model=ImportJobAccepted, status_code=202)
 async def upload_books_csv(
+    background_tasks: BackgroundTasks,
     file: UploadFile = File(...),
     admin: UserDB = Depends(require_admin),
     db: Session = Depends(get_db),
 ):
     """
-    Upload a CSV of books.
+    Accept a CSV quickly, then import it in the background.
 
-    Validation is always per-row. Insert strategy is chosen automatically:
-    - <= 1000 valid rows → simple loop (db.add)
-    - > 1000 valid rows  → chunked batch insert
+    The browser gets a job_id immediately. A worker then reads the file
+    from disk and inserts books in chunks of 500.
     """
     if not file.filename or not file.filename.lower().endswith(".csv"):
         raise HTTPException(status_code=400, detail="Only CSV files are allowed")
 
-    raw = await file.read()
+    ensure_upload_dir()
+    job = new_job_record(admin.user_id, file.filename, UPLOAD_DIR / "pending.csv")
+    file_path = UPLOAD_DIR / f"{job.job_id}.csv"
+    job.file_path = str(file_path)
+
     try:
-        # utf-8-sig strips a BOM if Excel saved the file
-        text = raw.decode("utf-8-sig")
+        await save_upload_in_chunks(file, file_path)
+        headers = read_csv_headers(file_path)
     except UnicodeDecodeError:
+        if file_path.exists():
+            file_path.unlink()
         raise HTTPException(status_code=400, detail="CSV must be UTF-8 encoded")
+    except ValueError as exc:
+        if file_path.exists():
+            file_path.unlink()
+        raise HTTPException(status_code=400, detail=str(exc))
 
-    reader = csv.DictReader(io.StringIO(text))
-    required_columns = {"title", "author", "publisher", "price", "total_qty"}
-    if reader.fieldnames is None:
+    if not REQUIRED_COLUMNS.issubset(set(headers)):
+        file_path.unlink()
         raise HTTPException(
             status_code=400,
-            detail=f"CSV must include columns: {', '.join(sorted(required_columns))}",
-        )
-    reader.fieldnames = [name.strip() for name in reader.fieldnames]
-    if not required_columns.issubset(set(reader.fieldnames)):
-        raise HTTPException(
-            status_code=400,
-            detail=f"CSV must include columns: {', '.join(sorted(required_columns))}",
+            detail=f"CSV must include columns: {', '.join(sorted(REQUIRED_COLUMNS))}",
         )
 
-    valid_rows: list[dict] = []
-    created: list[str] = []
-    errors: list[dict] = []
-    # Step 1: validate every row first (same rules for both insert modes)
-    for row_num, row in enumerate(reader, start=2):
-        if not any(isinstance(value, str) and value.strip() for value in row.values()):
-            if None not in row:
-                continue
-        if None in row:
-            errors.append({"row": row_num, "error": "Row has too many columns"})
-            continue
+    db.add(job)
+    db.commit()
 
-        try:
-            data = {col: (row.get(col) or "").strip() for col in required_columns}
-            book = BookCreate(**data)
-        except ValidationError as exc:
-            err = exc.errors()[0]
-            field = err["loc"][0] if err.get("loc") else "row"
-            errors.append({"row": row_num, "error": f"{field}: {err['msg']}"})
-            continue
-
-        book_id = new_id()
-        valid_rows.append({
-            "book_id": book_id,
-            "title": book.title,
-            "author": book.author,
-            "publisher": book.publisher,
-            "price": book.price,
-            "total_qty": book.total_qty,
-            "available_qty": book.total_qty,
-        })
-        created.append(book_id)
-
-    # Step 2: pick insert strategy by valid row count
-    if len(valid_rows) <= BATCH_THRESHOLD:
-        insert_mode = "loop"
-        for row_data in valid_rows:
-            db.add(BookDB(**row_data))
-        db.commit()
-    else:
-        insert_mode = "batch"
-        for chunk in _chunks(valid_rows, CHUNK_SIZE):
-            db.execute(insert(BookDB), chunk)
-            db.commit()
+    # Runs after this response is sent, so the upload request stays short.
+    background_tasks.add_task(process_csv_job, job.job_id)
 
     return {
-        "created_count": len(created),
-        "error_count": len(errors),
-        "created": created,
-        "errors": errors,
-        "insert_mode": insert_mode,
+        "job_id": job.job_id,
+        "status": "pending",
+        "message": "Import accepted. Poll /imports/{job_id} for status.",
     }
 
 
-@router.get("/", response_model=list[BookResponse])
+@router.get("/", response_model=BookListResponse)
 def get_books(
     search: str | None = None,
+    page: int = Query(default=1, ge=1),
+    limit: int = Query(default=20, ge=1, le=100),
     current_user: UserDB = Depends(get_current_user),
     db: Session = Depends(get_db),
 ):
@@ -143,7 +103,19 @@ def get_books(
     if search:
         like = f"%{search}%"
         query = query.filter(BookDB.title.ilike(like) | BookDB.author.ilike(like))
-    return query.order_by(BookDB.title, BookDB.book_id).all()
+
+    query = query.order_by(BookDB.title, BookDB.book_id)
+    total = query.count()
+    pages = ceil(total / limit) if total else 0
+    items = query.offset((page - 1) * limit).limit(limit).all()
+
+    return {
+        "items": items,
+        "page": page,
+        "limit": limit,
+        "total": total,
+        "pages": pages,
+    }
 
 
 @router.get("/{book_id}", response_model=BookResponse)

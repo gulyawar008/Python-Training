@@ -3,7 +3,7 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
-from backend.routers import books, issues, users
+from backend.routers import books, imports, issues, users
 from utils.db import Base, engine
 from utils.settings import settings
 
@@ -50,6 +50,7 @@ async def validation_handler(request: Request, exc: RequestValidationError):
 
 
 app.include_router(books.router)
+app.include_router(imports.router)
 app.include_router(users.router)
 app.include_router(issues.router)
 

@@ -1,0 +1,8 @@
+title,author,publisher,price,total_qty
+CSV Import Demo 01,Ada Lovelace,Learning Press,299.50,3
+CSV Import Demo 02,Grace Hopper,Learning Press,410.00,2
+CSV Import Demo 03,Alan Turing,Learning Press,350.00,4
+CSV Import Demo Bad Price,Broken Row,Learning Press,-10,2
+CSV Import Demo 04,Donald Knuth,Learning Press,520.00,1
+,Missing Title,Learning Press,199.00,2
+CSV Import Demo 05,Margaret Hamilton,Learning Press,275.25,5

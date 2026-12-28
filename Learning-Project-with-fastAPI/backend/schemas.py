@@ -61,17 +61,33 @@ class BookResponse(BaseModel):
     available_qty: int
 
 
+class BookListResponse(BaseModel):
+    items: list[BookResponse]
+    page: int
+    limit: int
+    total: int
+    pages: int
+
+
 class CsvUploadError(BaseModel):
     row: int
     error: str
 
 
-class CsvUploadResponse(BaseModel):
+class ImportJobAccepted(BaseModel):
+    job_id: str
+    status: str
+    message: str
+
+
+class ImportJobResponse(BaseModel):
+    job_id: str
+    filename: str
+    status: str
     created_count: int
     error_count: int
-    created: list[str]
     errors: list[CsvUploadError]
-    insert_mode: str  # "loop" (<=1000 rows) or "batch" (>1000 rows)
+    message: str | None = None
 
 
 class LoginRequest(BaseModel):

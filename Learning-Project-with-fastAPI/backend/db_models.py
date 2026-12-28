@@ -43,3 +43,18 @@ class RefreshTokenDB(Base):
     token_hash = Column(String(64), nullable=False, unique=True)
     expires_at = Column(DateTime(timezone=True), nullable=False)
     revoked = Column(Boolean, nullable=False, default=False)
+
+
+class ImportJobDB(Base):
+    __tablename__ = "import_jobs"
+
+    job_id = Column(String(36), primary_key=True)
+    user_id = Column(String(20), ForeignKey("users.user_id"), nullable=False)
+    filename = Column(String(200), nullable=False)
+    file_path = Column(String(400), nullable=False)
+    status = Column(String(20), nullable=False)  # pending | running | completed | failed
+    created_count = Column(Integer, nullable=False, default=0)
+    error_count = Column(Integer, nullable=False, default=0)
+    errors_json = Column(String, nullable=True)  # first few row errors, stored as JSON text
+    message = Column(String(400), nullable=True)
+    created_at = Column(DateTime(timezone=True), nullable=False)
