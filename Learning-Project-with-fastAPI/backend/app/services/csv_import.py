@@ -6,12 +6,13 @@ from pathlib import Path
 from pydantic import ValidationError
 from sqlalchemy import insert
 
-from backend.db_models import BookDB, ImportJobDB
-from backend.helpers import new_id
-from backend.schemas import BookCreate
-from utils.db import SessionLocal
+from app.core.config import settings
+from app.models.models import BookDB, ImportJobDB
+from app.services.helpers import new_id
+from app.schemas.schemas import BookCreate
+from app.core.database import SessionLocal
 
-UPLOAD_DIR = Path(__file__).resolve().parent.parent / "uploads"
+UPLOAD_DIR = settings.UPLOAD_DIR
 REQUIRED_COLUMNS = {"title", "author", "publisher", "price", "total_qty"}
 CHUNK_SIZE = 500
 MAX_STORED_ERRORS = 50

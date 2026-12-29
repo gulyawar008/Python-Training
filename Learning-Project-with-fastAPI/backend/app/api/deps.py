@@ -5,9 +5,9 @@ from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlalchemy.orm import Session
 
-from backend.db_models import RefreshTokenDB, UserDB
-from utils.db import get_db
-from utils.security import decode_and_verify_jwt
+from app.models.models import RefreshTokenDB, UserDB
+from app.core.database import get_db
+from app.core.security import decode_and_verify_jwt
 
 bearer = HTTPBearer(bearerFormat="JWT")
 

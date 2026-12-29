@@ -2,7 +2,7 @@ import uuid
 
 from fastapi import HTTPException
 
-from backend.db_models import BookDB
+from app.models.models import BookDB
 
 MAX_BOOKS = {"student": 3, "admin": 10}
 

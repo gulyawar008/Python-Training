@@ -3,11 +3,11 @@ from datetime import date
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from backend.auth import get_current_user
-from backend.db_models import IssueRecordDB, UserDB
-from backend.helpers import MAX_BOOKS, get_book_for_update_or_404, new_id, normalize_id
-from backend.schemas import IssueRequest, IssueResponse
-from utils.db import get_db
+from app.api.deps import get_current_user
+from app.models.models import IssueRecordDB, UserDB
+from app.services.helpers import MAX_BOOKS, get_book_for_update_or_404, new_id, normalize_id
+from app.schemas.schemas import IssueRequest, IssueResponse
+from app.core.database import get_db
 
 router = APIRouter(prefix="/issues", tags=["issues"])
 

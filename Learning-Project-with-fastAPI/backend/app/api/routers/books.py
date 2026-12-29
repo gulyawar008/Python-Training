@@ -3,8 +3,8 @@ from math import ceil
 from fastapi import APIRouter, BackgroundTasks, Depends, File, HTTPException, Query, UploadFile
 from sqlalchemy.orm import Session
 
-from backend.auth import get_current_user, require_admin
-from backend.csv_import import (
+from app.api.deps import get_current_user, require_admin
+from app.services.csv_import import (
     REQUIRED_COLUMNS,
     UPLOAD_DIR,
     ensure_upload_dir,
@@ -13,10 +13,10 @@ from backend.csv_import import (
     read_csv_headers,
     save_upload_in_chunks,
 )
-from backend.db_models import BookDB, UserDB
-from backend.helpers import get_book_for_update_or_404, get_book_or_404, new_id
-from backend.schemas import BookCreate, BookListResponse, BookResponse, BookUpdate, ImportJobAccepted
-from utils.db import get_db
+from app.models.models import BookDB, UserDB
+from app.services.helpers import get_book_for_update_or_404, get_book_or_404, new_id
+from app.schemas.schemas import BookCreate, BookListResponse, BookResponse, BookUpdate, ImportJobAccepted
+from app.core.database import get_db
 
 router = APIRouter(prefix="/books", tags=["books"])
 

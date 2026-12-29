@@ -6,7 +6,7 @@ from datetime import datetime, timedelta, timezone
 
 import jwt
 
-from utils.settings import settings
+from app.core.config import settings
 
 ITERATIONS = 200_000
 

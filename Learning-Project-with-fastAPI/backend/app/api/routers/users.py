@@ -3,12 +3,12 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from backend.auth import get_current_user
-from backend.db_models import IssueRecordDB, RefreshTokenDB, UserDB
-from backend.helpers import new_id
-from backend.schemas import IssueResponse, LoginRequest, RefreshRequest, TokenResponse
-from utils.db import get_db
-from utils.security import (
+from app.api.deps import get_current_user
+from app.models.models import IssueRecordDB, RefreshTokenDB, UserDB
+from app.services.helpers import new_id
+from app.schemas.schemas import IssueResponse, LoginRequest, RefreshRequest, TokenResponse
+from app.core.database import get_db
+from app.core.security import (
     create_access_token,
     create_refresh_token,
     hash_refresh_token,

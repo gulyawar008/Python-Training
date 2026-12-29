@@ -3,11 +3,11 @@ import json
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy.orm import Session
 
-from backend.auth import require_admin
-from backend.db_models import ImportJobDB, UserDB
-from backend.helpers import normalize_id
-from backend.schemas import ImportJobResponse
-from utils.db import get_db
+from app.api.deps import require_admin
+from app.models.models import ImportJobDB, UserDB
+from app.services.helpers import normalize_id
+from app.schemas.schemas import ImportJobResponse
+from app.core.database import get_db
 
 router = APIRouter(prefix="/imports", tags=["imports"])
 

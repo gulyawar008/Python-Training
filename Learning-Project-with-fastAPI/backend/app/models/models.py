@@ -1,6 +1,6 @@
 from sqlalchemy import Boolean, Column, Date, DateTime, ForeignKey, Integer, Numeric, String, UniqueConstraint
 
-from utils.db import Base
+from app.core.database import Base
 
 
 class BookDB(Base):
